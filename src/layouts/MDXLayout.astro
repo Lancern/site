@@ -6,9 +6,12 @@ import Giscus from "@components/Giscus.astro";
 
 type Props = MDXLayoutProps<{
   title: string;
-}>;
+}> & {
+  hasAside?: boolean;
+};
 
-const { frontmatter } = Astro.props;
+const { frontmatter, hasAside } = Astro.props;
+const showAside = hasAside ?? Astro.slots.has("aside");
 ---
 
 <BaseLayout title={frontmatter.title + " - Lancern's Home"}>
@@ -17,8 +20,17 @@ const { frontmatter } = Astro.props;
       <h1 class="mdx-title">{frontmatter.title}</h1>
       <slot name="meta" />
     </header>
-    <div class="mdx-body">
-      <slot />
+    <div class="mdx-content">
+      {
+        showAside && (
+          <aside class="mdx-aside">
+            <slot name="aside" />
+          </aside>
+        )
+      }
+      <div class="mdx-body">
+        <slot />
+      </div>
     </div>
   </main>
   <div class="mdx-footer">
@@ -47,11 +59,40 @@ const { frontmatter } = Astro.props;
   .mdx-footer {
     margin-top: 2em;
   }
+
+  @media only screen and (max-width: 1259px) {
+    .mdx-aside {
+      display: none;
+    }
+  }
+
+  @media only screen and (min-width: 1260px) {
+    .mdx-content {
+      position: relative;
+    }
+
+    .mdx-aside {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(100% + 2rem);
+      width: clamp(176px, calc((100vw - 800px) / 2 - 3.5rem), 260px);
+    }
+  }
 </style>
 
 <style is:global>
   .mdx-body {
     line-height: 1.5em;
+  }
+
+  .mdx-body h1,
+  .mdx-body h2,
+  .mdx-body h3,
+  .mdx-body h4,
+  .mdx-body h5,
+  .mdx-body h6 {
+    scroll-margin-top: 1.5rem;
   }
 
   .mdx-body h1,

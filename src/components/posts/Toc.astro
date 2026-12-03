@@ -1,0 +1,204 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const minDepth = headings.length > 0 ? Math.min(...headings.map((h) => h.depth)) : 2;
+---
+
+{
+  headings.length > 0 && (
+    <nav class="toc" aria-label="Table of contents">
+      <div class="toc-title">Table of Contents</div>
+      <ol class="toc-list">
+        {headings.map((heading) => {
+          const level = Math.min(Math.max(heading.depth - minDepth, 0), 4);
+          return (
+            <li class="toc-item" style={`--toc-level: ${level}`}>
+              <a class="toc-link" href={`#${heading.slug}`} data-toc-slug={heading.slug}>
+                {heading.text}
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  )
+}
+
+<script>
+  const toc = document.querySelector<HTMLElement>(".toc");
+
+  if (toc) {
+    const links = Array.from(toc.querySelectorAll<HTMLAnchorElement>(".toc-link"));
+
+    const entries = links
+      .map((link) => {
+        const slug = link.dataset.tocSlug;
+        const heading = slug ? document.getElementById(slug) : null;
+        return heading ? { link, heading } : null;
+      })
+      .filter(
+        (entry): entry is { link: HTMLAnchorElement; heading: HTMLElement } => entry !== null,
+      );
+
+    let activeLink: HTMLAnchorElement | null = null;
+
+    const setActive = (nextLink: HTMLAnchorElement | null) => {
+      if (activeLink === nextLink) {
+        return;
+      }
+
+      if (activeLink) {
+        activeLink.classList.remove("is-active");
+        activeLink.removeAttribute("aria-current");
+      }
+
+      activeLink = nextLink;
+
+      if (activeLink) {
+        activeLink.classList.add("is-active");
+        activeLink.setAttribute("aria-current", "location");
+
+        // Keep the active item visible when the ToC panel itself scrolls.
+        if (toc.scrollHeight > toc.clientHeight) {
+          const linkTop = activeLink.offsetTop;
+          const linkBottom = linkTop + activeLink.offsetHeight;
+          const viewTop = toc.scrollTop;
+          const viewBottom = viewTop + toc.clientHeight;
+          const padding = 24;
+
+          if (linkTop < viewTop + padding) {
+            toc.scrollTop = Math.max(0, linkTop - padding);
+          } else if (linkBottom > viewBottom - padding) {
+            toc.scrollTop = linkBottom - toc.clientHeight + padding;
+          }
+        }
+      }
+    };
+
+    const updateActiveHeading = () => {
+      if (entries.length === 0 || toc.getClientRects().length === 0) {
+        return;
+      }
+
+      const threshold = 100;
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+
+      if (atBottom) {
+        setActive(entries[entries.length - 1].link);
+        return;
+      }
+
+      let current: HTMLAnchorElement | null = null;
+      for (const { link, heading } of entries) {
+        if (heading.getBoundingClientRect().top <= threshold) {
+          current = link;
+        } else {
+          break;
+        }
+      }
+
+      setActive(current);
+    };
+
+    let rafId = 0;
+    const scheduleUpdate = () => {
+      if (rafId !== 0) {
+        return;
+      }
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        updateActiveHeading();
+      });
+    };
+
+    for (const link of links) {
+      link.addEventListener("click", () => {
+        setActive(link);
+      });
+    }
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    window.addEventListener("hashchange", scheduleUpdate);
+    window.addEventListener("pageshow", updateActiveHeading);
+    window.addEventListener("load", updateActiveHeading);
+    updateActiveHeading();
+  }
+</script>
+
+<style>
+  .toc {
+    position: sticky;
+    top: 2rem;
+    max-height: calc(100vh - 6rem);
+    max-height: calc(100dvh - 6rem);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--secondary-color);
+  }
+
+  .toc-title {
+    margin-bottom: 0.6rem;
+    padding-left: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--secondary-color);
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--hr-color);
+  }
+
+  .toc-item {
+    margin: 0;
+  }
+
+  .toc-link {
+    display: block;
+    margin-left: -1px;
+    padding: 0.25rem 0.75rem 0.25rem calc(0.75rem + var(--toc-level, 0) * 0.75rem);
+    border-left: 2px solid transparent;
+    border-radius: 0 4px 4px 0;
+    color: var(--secondary-color);
+    text-decoration: none;
+    overflow-wrap: break-word;
+  }
+
+  .toc-link:hover {
+    color: var(--main-color);
+  }
+
+  .toc-link:focus-visible {
+    outline: 2px solid var(--main-color);
+    outline-offset: -2px;
+    border-radius: 4px;
+    color: var(--main-color);
+  }
+
+  .toc-link.is-active {
+    border-left-color: var(--main-color);
+    background-color: var(--button-bg-color);
+    color: var(--main-color);
+    font-weight: 600;
+  }
+
+  @media only screen and (max-width: 1259px) {
+    .toc {
+      display: none;
+    }
+  }
+</style>

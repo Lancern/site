@@ -7,18 +7,19 @@ import CalendarIcon from "@components/icon/CalendarIcon.astro";
 import CopyrightIcon from "@components/icon/CopyrightIcon.astro";
 import TextWithIcon from "@components/TextWithIcon.astro";
 import BackToTop from "@components/posts/BackToTop.astro";
+import Toc from "@components/posts/Toc.astro";
 
 import type { PostFrontmatter } from "@scripts/posts";
 import Tag from "@components/Tag.astro";
 
 type Props = MDXLayoutProps<PostFrontmatter>;
 
-const { frontmatter } = Astro.props;
+const { frontmatter, headings } = Astro.props;
 
 const tags = frontmatter.tags ?? [];
 ---
 
-<MDXLayout {...Astro.props}>
+<MDXLayout {...Astro.props} hasAside={headings.length > 0}>
   <div class="post-meta-line" slot="meta">
     <div class="post-meta-item">
       <TextWithIcon>
@@ -47,6 +48,7 @@ const tags = frontmatter.tags ?? [];
       </TextWithIcon>
     </a>
   </div>
+  {headings.length > 0 && <Toc headings={headings} slot="aside" />}
   <slot />
   <BackToTop />
   <div class="tags-line" slot="footer">
