@@ -3,14 +3,15 @@ import type { MarkdownHeading } from "astro";
 
 interface Props {
   headings: MarkdownHeading[];
+  variant?: "sidebar" | "inline";
 }
 
-const { headings } = Astro.props;
+const { headings, variant = "sidebar" } = Astro.props;
 const minDepth = headings.length > 0 ? Math.min(...headings.map((h) => h.depth)) : 2;
 ---
 
 {
-  headings.length > 0 && (
+  headings.length > 0 && variant === "sidebar" && (
     <nav class="toc" aria-label="Table of contents">
       <div class="toc-title">Table of Contents</div>
       <ol class="toc-list">
@@ -26,6 +27,28 @@ const minDepth = headings.length > 0 ? Math.min(...headings.map((h) => h.depth))
         })}
       </ol>
     </nav>
+  )
+}
+
+{
+  headings.length > 0 && variant === "inline" && (
+    <details class="toc-inline">
+      <summary class="toc-inline-summary">Table of Contents</summary>
+      <nav aria-label="Table of contents">
+        <ol class="toc-inline-list">
+          {headings.map((heading) => {
+            const level = Math.min(Math.max(heading.depth - minDepth, 0), 4);
+            return (
+              <li class="toc-inline-item" style={`--toc-level: ${level}`}>
+                <a class="toc-inline-link" href={`#${heading.slug}`}>
+                  {heading.text}
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+    </details>
   )
 }
 
@@ -130,28 +153,37 @@ const minDepth = headings.length > 0 ? Math.min(...headings.map((h) => h.depth))
     window.addEventListener("load", updateActiveHeading);
     updateActiveHeading();
   }
+
+  const inlineToc = document.querySelector<HTMLDetailsElement>(".toc-inline");
+  if (inlineToc) {
+    for (const link of inlineToc.querySelectorAll<HTMLAnchorElement>(".toc-inline-link")) {
+      link.addEventListener("click", () => {
+        inlineToc.open = false;
+      });
+    }
+  }
 </script>
 
 <style>
   .toc {
     position: sticky;
     top: 2rem;
-    max-height: calc(100vh - 6rem);
-    max-height: calc(100dvh - 6rem);
+    max-height: calc(100vh - 5rem);
+    max-height: calc(100dvh - 5rem);
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
-    font-size: 0.85rem;
-    line-height: 1.45;
+    font-size: 0.84rem;
+    line-height: 1.5;
     color: var(--secondary-color);
   }
 
   .toc-title {
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.65rem;
     padding-left: 0.75rem;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--secondary-color);
   }
@@ -170,34 +202,89 @@ const minDepth = headings.length > 0 ? Math.min(...headings.map((h) => h.depth))
   .toc-link {
     display: block;
     margin-left: -1px;
-    padding: 0.25rem 0.75rem 0.25rem calc(0.75rem + var(--toc-level, 0) * 0.75rem);
+    padding: 0.28rem 0.75rem 0.28rem calc(0.75rem + var(--toc-level, 0) * 0.75rem);
     border-left: 2px solid transparent;
-    border-radius: 0 4px 4px 0;
+    border-radius: 0 6px 6px 0;
     color: var(--secondary-color);
     text-decoration: none;
     overflow-wrap: break-word;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease,
+      border-color 0.15s ease;
   }
 
   .toc-link:hover {
-    color: var(--main-color);
+    color: var(--heading-color);
+    background-color: var(--button-bg-color);
   }
 
   .toc-link:focus-visible {
-    outline: 2px solid var(--main-color);
+    outline: 2px solid var(--link-color);
     outline-offset: -2px;
     border-radius: 4px;
-    color: var(--main-color);
+    color: var(--heading-color);
   }
 
   .toc-link.is-active {
-    border-left-color: var(--main-color);
+    border-left-color: var(--link-color);
     background-color: var(--button-bg-color);
-    color: var(--main-color);
+    color: var(--heading-color);
     font-weight: 600;
   }
 
-  @media only screen and (max-width: 1259px) {
+  /* Collapsible inline ToC on narrow screens */
+  .toc-inline {
+    margin: 0 0 1.6rem;
+    padding: 0.7rem 0.95rem;
+    background-color: var(--post-secondary-bg-color);
+    border: 1px solid var(--hr-color);
+    border-radius: 8px;
+    font-size: 0.88rem;
+  }
+
+  .toc-inline-summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--heading-color);
+    user-select: none;
+    list-style-position: inside;
+  }
+
+  .toc-inline-list {
+    list-style: none;
+    margin: 0.65rem 0 0;
+    padding: 0.45rem 0 0;
+    border-top: 1px solid var(--hr-color);
+  }
+
+  .toc-inline-item {
+    margin: 0.15rem 0;
+  }
+
+  .toc-inline-link {
+    display: block;
+    padding: 0.32rem 0.25rem 0.32rem calc(var(--toc-level, 0) * 0.85rem);
+    color: var(--secondary-color);
+    text-decoration: none;
+    line-height: 1.45;
+    border-radius: 4px;
+    overflow-wrap: break-word;
+  }
+
+  .toc-inline-link:hover {
+    color: var(--link-color);
+    text-decoration: none;
+  }
+
+  @media only screen and (max-width: 1219px) {
     .toc {
+      display: none;
+    }
+  }
+
+  @media only screen and (min-width: 1220px) {
+    .toc-inline {
       display: none;
     }
   }

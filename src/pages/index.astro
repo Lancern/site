@@ -9,7 +9,7 @@ import GithubIcon from "@components/icon/GithubIcon.astro";
 const keywords = ["C/C++", "Rust", "Python", "TypeScript", "compiler"];
 ---
 
-<BaseLayout title="Lancern's Home" hideHeader centerContent>
+<BaseLayout title="Lancern's Home" lang="en" hideHeader centerContent>
   <div class="home">
     <div class="identity-line">
       <img class="identity-avatar" src="/avatar.jpeg" height="64" width="64" />
@@ -63,14 +63,16 @@ const keywords = ["C/C++", "Rust", "Python", "TypeScript", "compiler"];
     display: block;
     margin-left: 1rem;
     font-size: 1.8rem;
-    font-weight: bold;
+    font-weight: 700;
+    color: var(--heading-color);
   }
 
   .description-line {
     display: flex;
     justify-content: center;
     margin: 1.6rem 0;
-    font-size: 1.6rem;
+    font-size: 1.5rem;
+    color: var(--secondary-color);
   }
 
   .nav-block {
@@ -79,6 +81,7 @@ const keywords = ["C/C++", "Rust", "Python", "TypeScript", "compiler"];
 
   .nav-line {
     display: flex;
+    gap: 0.5rem;
   }
 
   @media only screen and (max-width: 480px) {
@@ -97,20 +100,23 @@ const keywords = ["C/C++", "Rust", "Python", "TypeScript", "compiler"];
   }
 
   .nav-link {
-    padding: 1rem 2rem;
-    width: 200px;
-    border-radius: 4px;
+    padding: 0.9rem 1.75rem;
+    width: min(190px, 100%);
+    border-radius: 8px;
     text-decoration: none;
-    font-size: 1.4rem;
+    text-align: center;
+    font-size: 1.25rem;
     font-weight: 500;
-    color: var(--main-color);
-    stroke: var(--main-color);
+    color: var(--heading-color);
+    stroke: var(--heading-color);
+    transition: background-color 0.15s ease;
   }
 
   .nav-link:hover {
     background-color: var(--button-hover-color);
+    text-decoration: none;
   }
-  .nav-link:focus {
+  .nav-link:focus-visible {
     background-color: var(--button-focus-color);
   }
 </style>

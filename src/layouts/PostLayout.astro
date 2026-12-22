@@ -9,7 +9,7 @@ import TextWithIcon from "@components/TextWithIcon.astro";
 import BackToTop from "@components/posts/BackToTop.astro";
 import Toc from "@components/posts/Toc.astro";
 
-import type { PostFrontmatter } from "@scripts/posts";
+import { formatPostDate, type PostFrontmatter } from "@scripts/posts";
 import Tag from "@components/Tag.astro";
 
 type Props = MDXLayoutProps<PostFrontmatter>;
@@ -17,21 +17,22 @@ type Props = MDXLayoutProps<PostFrontmatter>;
 const { frontmatter, headings } = Astro.props;
 
 const tags = frontmatter.tags ?? [];
+const formattedDate = formatPostDate(frontmatter.date);
 ---
 
 <MDXLayout {...Astro.props} hasAside={headings.length > 0}>
   <div class="post-meta-line" slot="meta">
     <div class="post-meta-item">
       <TextWithIcon>
-        <CalendarIcon size="1.2em" slot="icon" />
-        {new Date(frontmatter.date).toLocaleDateString()}
+        <CalendarIcon size="1.15em" slot="icon" />
+        <time datetime={formattedDate}>{formattedDate}</time>
       </TextWithIcon>
     </div>
     {
       frontmatter.category && (
         <div class="post-meta-item">
           <TextWithIcon>
-            <BookmarkIcon size="1.2em" slot="icon" />
+            <BookmarkIcon size="1.15em" slot="icon" />
             <Tag name={frontmatter.category} category />
           </TextWithIcon>
         </div>
@@ -39,42 +40,48 @@ const tags = frontmatter.tags ?? [];
     }
     <a
       class="post-meta-item"
-      href="https://creativecommons.org/licenses/by-sa/4.0/"
+      href="https://creativecommons.org/licenses/by/4.0/"
       target="_blank"
+      rel="noopener"
     >
       <TextWithIcon>
-        <CopyrightIcon size="1.2em" slot="icon" />
-        CC BY-SA 2.0
+        <CopyrightIcon size="1.15em" slot="icon" />
+        CC BY 4.0
       </TextWithIcon>
     </a>
   </div>
-  {headings.length > 0 && <Toc headings={headings} slot="aside" />}
+  {headings.length > 0 && <Toc headings={headings} variant="sidebar" slot="aside" />}
+  {headings.length > 0 && <Toc headings={headings} variant="inline" slot="toc" />}
   <slot />
   <BackToTop />
-  <div class="tags-line" slot="footer">
-    {tags.map((t) => <Tag name={t} button />)}
-  </div>
+  {
+    tags.length > 0 && (
+      <div class="tags-line" slot="footer">
+        {tags.map((t) => (
+          <Tag name={t} button />
+        ))}
+      </div>
+    )
+  }
 </MDXLayout>
 
 <style>
   .post-meta-line {
     display: flex;
-    font-size: 0.9em;
+    justify-content: center;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+    row-gap: 0.45rem;
+    font-size: 0.875rem;
     color: var(--secondary-color);
     stroke: var(--secondary-color);
   }
 
-  @media only screen and (max-width: 480px) {
+  @media only screen and (max-width: 600px) {
     .post-meta-line {
-      flex-direction: column;
-      row-gap: 0.5em;
-    }
-  }
-
-  @media only screen and (min-width: 481px) {
-    .post-meta-line {
-      justify-content: center;
-      column-gap: 2em;
+      column-gap: 1rem;
+      row-gap: 0.35rem;
+      font-size: 0.84rem;
     }
   }
 
@@ -84,11 +91,14 @@ const tags = frontmatter.tags ?? [];
   }
 
   a.post-meta-item:hover {
+    color: var(--heading-color);
     text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .tags-line {
     display: flex;
-    column-gap: 0.5em;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 </style>

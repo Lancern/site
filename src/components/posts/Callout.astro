@@ -2,34 +2,61 @@
 import LightbulbIcon from "@components/icon/LightbulbIcon.astro";
 ---
 
-<div class="callout">
-  <div class="callout-icon">
-    <LightbulbIcon size="2em" />
+<aside class="callout" role="note">
+  <div class="callout-icon" aria-hidden="true">
+    <LightbulbIcon size="1.35em" />
   </div>
   <div class="callout-content">
     <slot />
   </div>
-</div>
+</aside>
 
 <style>
   .callout {
-    background-color: var(--callout-bg-color);
-    padding: 1em 1em;
-    border-radius: 4px;
     display: flex;
-    gap: 1em;
+    align-items: flex-start;
+    gap: 0.8em;
+    padding: 0.95em 1.15em;
+    background-color: var(--callout-bg-color);
+    border: 1px solid var(--callout-outline-color);
+    border-left: 4px solid var(--callout-border-color);
+    border-radius: 8px;
+    color: var(--callout-text-color);
   }
 
   .callout-icon {
+    flex-shrink: 0;
+    margin-top: 0.2em;
+    line-height: 1;
     stroke: var(--callout-icon-stroke);
+  }
+
+  .callout-content {
+    min-width: 0;
+    flex: 1;
+    font-size: 0.95em;
+    line-height: 1.75;
+  }
+
+  @media only screen and (max-width: 600px) {
+    .callout {
+      gap: 0.65em;
+      padding: 0.85em 0.95em;
+    }
+
+    .callout-content {
+      font-size: 0.94em;
+      line-height: 1.7;
+    }
   }
 </style>
 
 <style is:global>
-  .callout-content p:first-child {
+  .callout-content > :first-child {
     margin-top: 0;
   }
-  .callout-content p:last-child {
+
+  .callout-content > :last-child {
     margin-bottom: 0;
   }
 </style>

@@ -15,20 +15,24 @@ if (url === undefined) {
   <img
     class="huggingface-icon"
     src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg"
+    alt=""
+    aria-hidden="true"
   />
-  <a href={url} target="_blank">
+  <a href={url} target="_blank" rel="noopener">
     {user}/{repo}
   </a>
 </span>
 
 <style>
-  .huggingface-icon {
-    width: 1.2em;
-    height: 1.2em;
-    vertical-align: sub;
+  .huggingface-repo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
   }
 
-  .huggingface-repo-link {
-    stroke: var(--main-color);
+  .huggingface-icon {
+    width: 1.15em;
+    height: 1.15em;
+    flex-shrink: 0;
   }
 </style>

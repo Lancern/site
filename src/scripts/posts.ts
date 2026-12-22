@@ -3,6 +3,7 @@ import type { MarkdownInstance, MDXInstance } from "astro";
 export interface PostFrontmatter {
   title: string;
   date: string | Date;
+  lang?: string;
   draft?: boolean;
   category?: string;
   tags?: string[];
@@ -14,6 +15,14 @@ export interface PostFilter {
   category?: string;
   tag?: string;
   count?: number;
+}
+
+export function formatPostDate(date: string | Date): string {
+  const parsed = typeof date === "string" ? new Date(date) : date;
+  const year = parsed.getUTCFullYear();
+  const month = String(parsed.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(parsed.getUTCDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 export function filterAndSortPosts(posts: PostInstance[], filter?: PostFilter): PostInstance[] {
@@ -45,7 +54,7 @@ export function filterAndSortPosts(posts: PostInstance[], filter?: PostFilter): 
     return rhsDate.valueOf() - lhsDate.valueOf();
   });
 
-  // By default the 10 most recent posts are kept
+  // By default the 20 most recent posts are kept
   return posts.slice(0, filter?.count ?? 20);
 }
 

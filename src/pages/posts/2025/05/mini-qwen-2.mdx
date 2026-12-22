@@ -44,7 +44,10 @@ How        => 4340
 这个由模型文件提供的映射表称为词表（vocabulary）。经过上面这样的处理后，tokenizer 便将提示词转换为了一个包含 8 个整数值的张量，这个张量就是模型的输入张量。
 
 <Callout>
-上面我们声称这个包含 8 个整数的一维张量就是大模型的输入，这个说法不完全准确。在真实的 tokenizer 实现中，tokenizer 在执行 tokenize 操作前还会使用一些预定义的上下文对用户的提示词进行包裹来辅助模型产生更好的回答。这些上下文内容在经过 tokenize 后也会成为模型的输入。
+  上面我们声称这个包含 8 个整数的一维张量就是大模型的输入，这个说法不完全准确。在真实的 tokenizer
+  实现中，tokenizer 在执行 tokenize
+  操作前还会使用一些预定义的上下文对用户的提示词进行包裹来辅助模型产生更好的回答。这些上下文内容在经过
+  tokenize 后也会成为模型的输入。
 </Callout>
 
 我们再来看一个中文例子。对于这一个提示词“大语言模型是如何工作的？”，Qwen3 的 tokenizer 会这样对其进行 tokenize ：
@@ -160,8 +163,8 @@ Pretokenization 可以得到以下 2 个完整匹配：
 
 ## 实现
 
-> <GithubRepo user="Lancern" repo="mini-qwen-py" /> 仓库中的参考实现位于 [`src/miniqwen/tokenizer.py`](https://github.com/Lancern/mini-qwen-py/blob/main/src/miniqwen/tokenizer.py) 源文件中。
+> <GithubRepo user="Lancern" repo="mini-qwen-py" /> 仓库中的参考实现位于
+> [`src/miniqwen/tokenizer.py`](https://github.com/Lancern/mini-qwen-py/blob/main/src/miniqwen/tokenizer.py)
+> 源文件中。
 
-<Callout>
-正在施工，稍后回来看看吧～
-</Callout>
+<Callout>正在施工，稍后回来看看吧～</Callout>

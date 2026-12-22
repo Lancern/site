@@ -17,23 +17,22 @@ const { posts } = Astro.props;
 <div class="post-list">
   {
     posts.map((post) => (
-      <div class="post-list-item">
+      <article class="post-list-item">
         <PostListItem frontmatter={post.frontmatter} url={post.url!} />
-      </div>
+      </article>
     ))
   }
 </div>
 
 <style>
-  .post-list .post-list-item {
-    margin: 32px 0;
+  .post-list-item {
+    padding: 1.2rem 0;
+    border-bottom: 1px solid var(--hr-color);
   }
 
-  .post-list .post-list-item:first-child {
-    margin-top: 0;
-  }
-
-  .post-list .post-list-item:last-child {
-    margin-bottom: 0;
+  @media only screen and (max-width: 600px) {
+    .post-list-item {
+      padding: 0.75rem 0;
+    }
   }
 </style>

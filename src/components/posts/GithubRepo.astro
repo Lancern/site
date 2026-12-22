@@ -14,22 +14,17 @@ if (url === undefined) {
 ---
 
 <span class="github-repo-link">
-  <GithubIcon size="1.2em" />
-  <a href={url} target="_blank">
+  <GithubIcon size="1.15em" />
+  <a href={url} target="_blank" rel="noopener">
     {user}/{repo}
   </a>
 </span>
 
 <style>
-  .github-icon {
-    display: inline-block;
-    color: var(--main-color);
-    fill: currentColor;
-    width: 1.2em;
-    height: 1.2em;
-  }
-
   .github-repo-link {
-    stroke: var(--main-color);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    stroke: currentColor;
   }
 </style>

@@ -1,71 +1,111 @@
-<div class="header">
+<header class="header">
   <a class="header-identity" href="/">
-    <img class="header-identity-avatar" src="/avatar.jpeg" height="48" width="48" />
+    <img
+      class="header-identity-avatar"
+      src="/avatar.jpeg"
+      alt="Lancern avatar"
+      height="40"
+      width="40"
+    />
     <span class="header-identity-title">Lancern</span>
   </a>
-  <nav class="header-nav">
+  <nav class="header-nav" aria-label="Main navigation">
     <a class="header-nav-item" href="/posts">Posts</a>
     <a class="header-nav-item" href="/about">About</a>
     <a class="header-nav-item" href="/rss.xml">RSS</a>
   </nav>
-</div>
+</header>
 
 <style>
   .header {
     display: flex;
     align-items: center;
-    height: 80px;
-  }
-
-  @media only screen and (max-width: 480px) {
-    .header {
-      justify-content: center;
-    }
-  }
-
-  @media only screen and (min-width: 481px) {
-    .header {
-      justify-content: space-between;
-    }
+    justify-content: space-between;
+    min-height: 68px;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--hr-color);
+    gap: 0.75rem;
   }
 
   .header-identity {
     display: flex;
     align-items: center;
     text-decoration: none;
-    color: var(--main-color);
+    color: var(--heading-color);
+    flex-shrink: 0;
   }
 
   .header-identity-avatar {
     border-radius: 10px;
+    display: block;
   }
 
   .header-identity-title {
-    font-size: 1.4rem;
-    font-weight: bold;
-    margin-left: 10px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-left: 0.6rem;
   }
 
-  @media only screen and (max-width: 480px) {
-    .header-nav {
-      display: none;
-    }
-  }
-
-  @media only screen and (min-width: 481px) {
-    .header-nav {
-      display: flex;
-    }
+  .header-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.2rem;
   }
 
   .header-nav-item {
     display: block;
     text-decoration: none;
-    padding: 20px;
-    color: var(--main-color);
+    padding: 0.45rem 0.7rem;
+    border-radius: 6px;
+    color: var(--secondary-color);
+    font-size: 0.95rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
   }
 
   .header-nav-item:hover {
-    text-decoration: underline;
+    color: var(--heading-color);
+    background-color: var(--button-bg-color);
+    text-decoration: none;
+  }
+
+  @media only screen and (max-width: 600px) {
+    .header {
+      min-height: 58px;
+      padding: 0.5rem 0;
+    }
+
+    .header-identity-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+    }
+
+    .header-identity-title {
+      font-size: 1.08rem;
+      margin-left: 0.5rem;
+    }
+
+    .header-nav-item {
+      padding: 0.4rem 0.5rem;
+      font-size: 0.88rem;
+    }
+  }
+
+  @media only screen and (max-width: 360px) {
+    .header-identity-title {
+      font-size: 1rem;
+    }
+
+    .header-nav-item {
+      padding: 0.35rem 0.4rem;
+      font-size: 0.84rem;
+    }
   }
 </style>

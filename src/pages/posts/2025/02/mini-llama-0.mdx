@@ -20,7 +20,9 @@ import Image from "@components/posts/Image.astro";
 首先，用户需要预先准备好希望使用的大模型。模型需要以一种称为 GGUF 的格式保存在一个本地文件中，llama.cpp 会从这一本地文件中加载模型。模型文件给出了一些描述模型的元数据以及训练好的模型权重。
 
 <Callout>
-    GGUF 并不是保存大模型的唯一一种文件格式。其他流行的大模型文件格式包括 HuggingFace 力推的 safetensor 格式，各个 AI 编程框架提供的本地模型格式（例如 PyTorch 的 pt 格式等），ONNX 格式等等。在 mini-llama 中，我们只考虑 GGUF 格式。
+  GGUF 并不是保存大模型的唯一一种文件格式。其他流行的大模型文件格式包括 HuggingFace 力推的
+  safetensor 格式，各个 AI 编程框架提供的本地模型格式（例如 PyTorch 的 pt 格式等），ONNX
+  格式等等。在 mini-llama 中，我们只考虑 GGUF 格式。
 </Callout>
 
 在模型加载完毕后，我们需要对提示词进行 tokenization 。Tokenization 与分词非常类似，大模型一次性无法处理一个整句，我们需要将提示词按某种规则打散成为若干 token 然后才能交给大模型处理。一种最简单的 tokenization 规则就是使用分词，然后将分词得到的每个单词分别映射为一个 token 。但目前已有的大模型大多使用更加复杂的 tokenization 规则，这些规则会使用比传统分词更加细致的粒度对提示词进行划分。
@@ -45,7 +47,7 @@ def generate(llm, tokens, n):
 
 前面提到，llama.cpp 使用一种称为 GGUF 的文件格式来保存模型。这种文件格式的规格定义可以在 GitHub 仓库 [ggml-org/ggml](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md) 中找到。借用规格定义中的图例，一个 GGUF 文件的结构如下图所示：
 
-<Image src="/images/posts/2025/02/mini-llama-0/gguf-format.png" alt="One Block Hive" />
+<Image src="/images/posts/2025/02/mini-llama-0/gguf-format.png" alt="GGUF file format" />
 
 如你所见，GGUF 文件的结构非常简单，主要由三部分构成：
 
@@ -60,7 +62,7 @@ python3 gguf-py/gguf/scripts/gguf_dump.py file.gguf
 ```
 
 <Callout>
-    一些老版本的 llama.cpp 将 `gguf_dump.py` 这个脚本放置在 `gguf-py/scripts` 这一目录下。
+  一些老版本的 llama.cpp 将 `gguf_dump.py` 这个脚本放置在 `gguf-py/scripts` 这一目录下。
 </Callout>
 
 便可以查看 `file.gguf` 这个 GGUF 文件中的信息。例如，以下是使用上面的脚本查看 DeepSeek-R1-7b 模型文件的部分输出：

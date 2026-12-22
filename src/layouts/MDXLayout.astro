@@ -6,6 +6,7 @@ import Giscus from "@components/Giscus.astro";
 
 type Props = MDXLayoutProps<{
   title: string;
+  lang?: string;
 }> & {
   hasAside?: boolean;
 };
@@ -14,8 +15,8 @@ const { frontmatter, hasAside } = Astro.props;
 const showAside = hasAside ?? Astro.slots.has("aside");
 ---
 
-<BaseLayout title={frontmatter.title + " - Lancern's Home"}>
-  <main class="mdx">
+<BaseLayout title={frontmatter.title + " - Lancern's Home"} lang={frontmatter.lang}>
+  <article class="mdx">
     <header class="mdx-header">
       <h1 class="mdx-title">{frontmatter.title}</h1>
       <slot name="meta" />
@@ -28,11 +29,12 @@ const showAside = hasAside ?? Astro.slots.has("aside");
           </aside>
         )
       }
+      <slot name="toc" />
       <div class="mdx-body">
         <slot />
       </div>
     </div>
-  </main>
+  </article>
   <div class="mdx-footer">
     <slot name="footer" />
   </div>
@@ -41,32 +43,117 @@ const showAside = hasAside ?? Astro.slots.has("aside");
   </div>
 </BaseLayout>
 
+<script>
+  const codeBlocks = document.querySelectorAll<HTMLPreElement>(".mdx-body pre.astro-code");
+
+  for (const pre of codeBlocks) {
+    if (pre.parentElement?.classList.contains("code-block-wrapper")) {
+      continue;
+    }
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "code-block-wrapper";
+    pre.parentNode?.insertBefore(wrapper, pre);
+    wrapper.appendChild(pre);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "code-copy-button";
+    button.textContent = "Copy";
+    button.setAttribute("aria-label", "Copy code to clipboard");
+
+    let resetTimer = 0;
+    button.addEventListener("click", async () => {
+      const code = pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
+      try {
+        await navigator.clipboard.writeText(code);
+        button.textContent = "Copied";
+        button.dataset.copied = "true";
+      } catch {
+        button.textContent = "Failed";
+      }
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        button.textContent = "Copy";
+        delete button.dataset.copied;
+      }, 1600);
+    });
+
+    wrapper.appendChild(button);
+  }
+</script>
+
 <style>
+  .mdx,
+  .mdx-content {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .mdx-header {
-    margin-top: 24px;
-    margin-bottom: 2.6em;
+    margin-top: 0.75rem;
+    margin-bottom: 2.25rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--hr-color);
   }
 
   .mdx-title {
+    margin: 0 0 0.9rem;
     text-align: center;
-    margin-bottom: 12px;
-  }
-
-  .giscus-container {
-    margin-top: 2em;
+    font-size: clamp(1.45rem, 4.5vw, 2.05rem);
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--heading-color);
+    text-wrap: balance;
+    overflow-wrap: break-word;
   }
 
   .mdx-footer {
-    margin-top: 2em;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--hr-color);
   }
 
-  @media only screen and (max-width: 1259px) {
+  .mdx-footer:empty {
+    display: none;
+  }
+
+  .giscus-container {
+    margin-top: 2.5rem;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  @media only screen and (max-width: 600px) {
+    .mdx-header {
+      margin-top: 0.25rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.15rem;
+    }
+
+    .mdx-title {
+      margin-bottom: 0.7rem;
+    }
+
+    .mdx-footer {
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+    }
+
+    .giscus-container {
+      margin-top: 2rem;
+    }
+  }
+
+  @media only screen and (max-width: 1219px) {
     .mdx-aside {
       display: none;
     }
   }
 
-  @media only screen and (min-width: 1260px) {
+  @media only screen and (min-width: 1220px) {
     .mdx-content {
       position: relative;
     }
@@ -75,174 +162,483 @@ const showAside = hasAside ?? Astro.slots.has("aside");
       position: absolute;
       top: 0;
       bottom: 0;
-      left: calc(100% + 2rem);
-      width: clamp(176px, calc((100vw - 800px) / 2 - 3.5rem), 260px);
+      left: calc(100% + 2.25rem);
+      width: clamp(180px, calc((100vw - 720px) / 2 - 3.5rem), 260px);
     }
   }
 </style>
 
 <style is:global>
   .mdx-body {
-    line-height: 1.5em;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 1.03125rem;
+    line-height: 1.8;
+    color: var(--main-color);
+    overflow-wrap: break-word;
+    text-autospace: normal;
   }
 
+  .mdx-body > :first-child {
+    margin-top: 0;
+  }
+
+  .mdx-body > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* Paragraphs */
+  .mdx-body p {
+    margin: 1.15em 0;
+  }
+
+  /* Headings */
   .mdx-body h1,
   .mdx-body h2,
   .mdx-body h3,
   .mdx-body h4,
   .mdx-body h5,
   .mdx-body h6 {
-    scroll-margin-top: 1.5rem;
+    color: var(--heading-color);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    scroll-margin-top: 1.75rem;
+    text-wrap: balance;
+    overflow-wrap: break-word;
   }
 
-  .mdx-body h1,
-  .mdx-body h2,
-  .mdx-body h3,
-  .mdx-body h4,
+  .mdx-body h1 {
+    font-size: 1.75em;
+    margin: 2.2em 0 0.85em;
+  }
+
+  .mdx-body h2 {
+    font-size: 1.48em;
+    margin: 2.3em 0 0.85em;
+    padding-bottom: 0.35em;
+    border-bottom: 1px solid var(--hr-color);
+  }
+
+  .mdx-body h3 {
+    font-size: 1.24em;
+    margin: 1.9em 0 0.65em;
+  }
+
+  .mdx-body h4 {
+    font-size: 1.08em;
+    margin: 1.55em 0 0.5em;
+  }
+
   .mdx-body h5,
-  .mdx-body h6,
-  .mdx-body p,
-  .mdx-body table,
-  .mdx-body ol,
-  .mdx-body ul,
-  .mdx-body blockquote,
-  .mdx-body pre,
-  .mdx-body .callout,
-  .mdx-body .image-container {
-    margin: 2em 0;
+  .mdx-body h6 {
+    font-size: 1em;
+    margin: 1.35em 0 0.45em;
+    color: var(--secondary-color);
   }
 
-  /* MathJax renders equations inside mjx-container elements */
-  .mdx-body mjx-container {
-    /* MathJax ships with a default margin for mjx-container elements. Override it. */
-    margin: 2em 0 !important;
+  .mdx-body h2 + h3,
+  .mdx-body h3 + h4,
+  .mdx-body h4 + h5 {
+    margin-top: 1em;
+  }
+
+  /* Links */
+  .mdx-body a {
+    color: var(--link-color);
+    text-decoration: underline;
+    text-decoration-color: var(--link-underline-color);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.24em;
+    overflow-wrap: anywhere;
+  }
+
+  .mdx-body a:hover {
+    color: var(--link-hover-color);
+    text-decoration-color: var(--link-hover-color);
+  }
+
+  /* Inline emphasis */
+  .mdx-body strong {
+    font-weight: 650;
+    color: var(--heading-color);
+  }
+
+  .mdx-body s,
+  .mdx-body del {
+    text-decoration-thickness: 1.5px;
+    color: var(--secondary-color);
+  }
+
+  /* Lists */
+  .mdx-body ul,
+  .mdx-body ol {
+    margin: 1.15em 0;
+    padding-left: 1.65em;
   }
 
   .mdx-body li {
-    margin-top: 0.5em;
-    margin-bottom: 0.5em;
+    margin: 0.4em 0;
   }
 
-  .mdx-body li > ol,
-  .mdx-body li > ul {
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
+  .mdx-body li::marker {
+    color: var(--secondary-color);
   }
 
+  .mdx-body li > ul,
+  .mdx-body li > ol {
+    margin: 0.35em 0;
+  }
+
+  .mdx-body li > p {
+    margin: 0.5em 0;
+  }
+
+  .mdx-body li > p:first-child {
+    margin-top: 0;
+  }
+
+  .mdx-body li > p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Horizontal rule */
   .mdx-body hr {
     border: 0;
     height: 1px;
     background-color: var(--hr-color);
-    margin: 4em 20%;
+    margin: 2.8em auto;
+    width: 32%;
+    max-width: 200px;
   }
 
+  /* Inline code */
   .mdx-body code {
-    font-size: 0.9em;
-    padding: 0.2em 0.4em;
-    background-color: var(--post-secondary-bg-color);
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    padding: 0.15em 0.4em;
+    margin: 0 0.1em;
+    background-color: var(--inline-code-bg);
     border-radius: 4px;
+    overflow-wrap: anywhere;
   }
 
+  .mdx-body h1 code,
+  .mdx-body h2 code,
+  .mdx-body h3 code,
+  .mdx-body h4 code {
+    font-size: 0.88em;
+  }
+
+  /* Blockquotes */
   .mdx-body blockquote {
-    margin-left: 0;
-    padding: 1em 1em;
+    margin: 1.6em 0;
+    padding: 0.9em 1.2em;
     background-color: var(--post-secondary-bg-color);
-    border-left: 8px solid var(--post-secondary-bg-color-contrast);
+    border-left: 4px solid var(--post-secondary-bg-color-contrast);
+    border-radius: 0 8px 8px 0;
     color: var(--post-secondary-color);
   }
 
-  @media only screen and (max-width: 480px) {
-    .mdx-body blockquote {
-      margin-right: -16px;
-    }
-  }
-
-  @media only screen and (min-width: 481px) {
-    .mdx-body blockquote {
-      margin-right: 0;
-      border-radius: 0 8px 8px 0;
-    }
-  }
-
-  .mdx-body blockquote :first-child {
+  .mdx-body blockquote > :first-child {
     margin-top: 0;
   }
 
-  .mdx-body blockquote :last-child {
+  .mdx-body blockquote > :last-child {
     margin-bottom: 0;
   }
 
+  /* Code blocks */
+  .mdx-body .code-block-wrapper {
+    position: relative;
+    margin: 1.6em 0;
+    max-width: 100%;
+  }
+
+  .mdx-body .code-block-wrapper pre.astro-code {
+    margin: 0;
+  }
+
   .mdx-body pre.astro-code {
-    padding: 1em;
-    line-height: 1.2em;
+    margin: 1.6em 0;
+    padding: 1.1rem 1.25rem;
+    max-width: 100%;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    tab-size: 4;
+    background-color: var(--code-bg-color) !important;
+    border: 1px solid var(--code-border-color);
+    border-radius: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .mdx-body pre.astro-code code {
     padding: 0;
-    background-color: inherit;
+    margin: 0;
+    font-size: inherit;
+    background-color: transparent;
     border-radius: 0;
+    overflow-wrap: normal;
   }
 
-  @media only screen and (max-width: 480px) {
+  @media (prefers-color-scheme: dark) {
     .mdx-body pre.astro-code {
-      margin-left: -16px;
-      margin-right: -16px;
+      color: var(--shiki-dark) !important;
+      background-color: var(--code-bg-color) !important;
+    }
+
+    .mdx-body pre.astro-code span {
+      color: var(--shiki-dark) !important;
+      font-style: var(--shiki-dark-font-style) !important;
+      font-weight: var(--shiki-dark-font-weight) !important;
+      text-decoration: var(--shiki-dark-text-decoration) !important;
     }
   }
 
-  @media only screen and (min-width: 481px) {
-    .mdx-body pre.astro-code {
-      border-radius: 8px;
+  .mdx-body .code-copy-button {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.55rem;
+    padding: 0.25rem 0.55rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--secondary-color);
+    background-color: var(--main-bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    cursor: pointer;
+    opacity: 0;
+    transition:
+      opacity 0.15s ease,
+      color 0.15s ease,
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .mdx-body .code-block-wrapper:hover .code-copy-button,
+  .mdx-body .code-copy-button:focus-visible,
+  .mdx-body .code-copy-button[data-copied="true"] {
+    opacity: 1;
+  }
+
+  .mdx-body .code-copy-button:hover {
+    color: var(--heading-color);
+    background-color: var(--button-hover-color);
+  }
+
+  .mdx-body .code-copy-button[data-copied="true"] {
+    color: var(--link-color);
+    border-color: var(--link-color);
+  }
+
+  @media (hover: none) {
+    .mdx-body .code-copy-button {
+      opacity: 0.85;
     }
   }
 
-  @media only screen and (max-width: 480px) {
-    .mdx-body .callout {
-      margin-left: -16px;
-      margin-right: -16px;
-    }
+  /* Callouts */
+  .mdx-body .callout {
+    margin: 1.6em 0;
   }
 
-  @media only screen and (max-width: 480px) {
-    .mdx-body .image-container {
-      margin-left: -16px;
-      margin-right: -16px;
-    }
+  /* Images */
+  .mdx-body .image-container {
+    margin: 1.75em 0;
+  }
+
+  /* MathJax equations */
+  .mdx-body mjx-container[display="true"] {
+    display: block !important;
+    min-width: 0 !important;
+    max-width: 100%;
+    margin: 1.5em 0 !important;
+    padding: 0.25em 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mdx-body mjx-container[display="true"] > svg {
+    display: block;
+    margin: 0 auto;
+  }
+
+  .mdx-body mjx-container:not([display="true"]) {
+    margin: 0 0.12em;
+    max-width: 100%;
+  }
+
+  .mdx-body mjx-container:not([display="true"]) > svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Tables */
+  .mdx-body .table-wrapper {
+    margin: 1.6em 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
   }
 
   .mdx-body table {
-    min-width: 100%;
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    font-size: 0.92em;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
   }
 
-  .mdx-body table,
-  .mdx-body table th,
-  .mdx-body table td {
-    border: 1px solid var(--main-color);
-    border-collapse: collapse;
+  .mdx-body > table {
+    margin: 1.6em 0;
+    border: 1px solid var(--border-color);
   }
 
   .mdx-body table thead {
     background-color: var(--post-secondary-bg-color);
+    border-bottom: 1px solid var(--border-color);
   }
 
-  .mdx-body table th,
+  .mdx-body table th {
+    padding: 0.65em 0.95em;
+    font-weight: 600;
+    color: var(--heading-color);
+    text-align: left;
+    white-space: nowrap;
+  }
+
   .mdx-body table td {
-    padding: 0.2em 0.5em;
+    padding: 0.6em 0.95em;
+    border-top: 1px solid var(--hr-color);
+    vertical-align: top;
   }
 
-  .mdx-body blockquote p code,
-  .mdx-body table code {
-    background-color: var(--post-secondary-bg-color-contrast);
+  .mdx-body table tbody tr:nth-child(even) {
+    background-color: var(--table-stripe-bg);
   }
 
-  .mdx-body s {
-    text-decoration-thickness: 1.5px;
+  .mdx-body table tbody tr:hover {
+    background-color: var(--table-hover-bg);
+  }
+
+  /* Mermaid diagrams */
+  .mdx-body pre.mermaid {
+    margin: 1.75em 0;
+    padding: 1.25rem 1rem;
+    max-width: 100%;
+    text-align: center;
+    background-color: var(--post-secondary-bg-color);
+    border: 1px solid var(--hr-color);
+    border-radius: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mdx-body pre.mermaid svg {
+    max-width: 100%;
+    height: auto;
+    display: inline-block;
   }
 
   @media (prefers-color-scheme: dark) {
-    /* Mermaid graphs render poorly in Dark mode. Use light background instead. */
+    /* Mermaid graphs render poorly on dark surfaces. Use a soft light canvas instead. */
     .mdx-body pre.mermaid[data-processed] {
-      background-color: #f4f4f4;
+      background-color: #f4f6f8;
+      border-color: var(--border-color);
+    }
+  }
+
+  /* Mobile small-screen refinements */
+  @media only screen and (max-width: 600px) {
+    .mdx-body {
+      font-size: 1rem;
+      line-height: 1.75;
+    }
+
+    .mdx-body p {
+      margin: 1em 0;
+    }
+
+    .mdx-body h1 {
+      font-size: 1.5em;
+      margin: 1.8em 0 0.7em;
+    }
+
+    .mdx-body h2 {
+      font-size: 1.32em;
+      margin: 1.85em 0 0.7em;
+    }
+
+    .mdx-body h3 {
+      font-size: 1.16em;
+      margin: 1.55em 0 0.55em;
+    }
+
+    .mdx-body h4 {
+      font-size: 1.04em;
+      margin: 1.3em 0 0.45em;
+    }
+
+    .mdx-body ul,
+    .mdx-body ol {
+      padding-left: 1.35em;
+    }
+
+    .mdx-body blockquote {
+      margin: 1.35em 0;
+      padding: 0.8em 0.95em;
+    }
+
+    .mdx-body .code-block-wrapper,
+    .mdx-body pre.astro-code,
+    .mdx-body .table-wrapper,
+    .mdx-body .callout,
+    .mdx-body .image-container,
+    .mdx-body pre.mermaid {
+      margin: 1.35em 0;
+    }
+
+    .mdx-body .code-block-wrapper pre.astro-code {
+      margin: 0;
+    }
+
+    .mdx-body pre.astro-code {
+      padding: 0.9rem 1rem;
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+    .mdx-body .code-copy-button {
+      top: 0.45rem;
+      right: 0.45rem;
+      padding: 0.2rem 0.45rem;
+      font-size: 0.7rem;
+    }
+
+    .mdx-body table {
+      font-size: 0.85em;
+    }
+
+    .mdx-body table th,
+    .mdx-body table td {
+      padding: 0.5em 0.7em;
+    }
+
+    .mdx-body pre.mermaid {
+      padding: 0.85rem 0.6rem;
+    }
+
+    .mdx-body hr {
+      margin: 2.2em auto;
     }
   }
 </style>

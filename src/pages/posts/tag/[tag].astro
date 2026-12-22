@@ -15,9 +15,7 @@ export function getStaticPaths() {
 }
 
 const { tag } = Astro.params;
-const allPosts = Object.values(
-  import.meta.glob<PostInstance>("../**/*.{md,mdx}", { eager: true }),
-);
+const allPosts = Object.values(import.meta.glob<PostInstance>("../**/*.{md,mdx}", { eager: true }));
 const posts = filterAndSortPosts(allPosts, { tag }) as PostInfo[];
 ---
 
@@ -31,9 +29,13 @@ const posts = filterAndSortPosts(allPosts, { tag }) as PostInfo[];
 
 <style>
   .title {
-    stroke: var(--main-color);
-    font-size: 1.8rem;
+    color: var(--heading-color);
+    stroke: var(--heading-color);
+    font-size: 1.75rem;
+    line-height: 1.3;
     margin-top: 0;
-    margin-bottom: 2rem;
+    margin-bottom: 1.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--hr-color);
   }
 </style>

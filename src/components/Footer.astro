@@ -7,10 +7,10 @@ import Container from "@components/Container.astro";
     <div class="footer-main">
       <div class="footer-ack">
         <p>
-          Built with ❤️ and <a href="https://astro.build/" target="_blank">Astro</a>
+          Built with ❤️ and <a href="https://astro.build/" target="_blank" rel="noopener">Astro</a>
         </p>
         <p>
-          Hosted on <a href="https://vercel.com/" target="_blank">Vercel</a>
+          Hosted on <a href="https://vercel.com/" target="_blank" rel="noopener">Vercel</a>
         </p>
       </div>
       <div class="footer-copyright">
@@ -24,16 +24,19 @@ import Container from "@components/Container.astro";
   footer {
     padding: 1.5rem 0;
     background-color: var(--secondary-bg-color);
+    border-top: 1px solid var(--hr-color);
     color: var(--secondary-color);
-    font-size: 0.9rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
   }
 
   footer p {
-    margin: 5px 0;
+    margin: 0.25rem 0;
   }
 
   .footer-main {
     display: flex;
+    gap: 0.75rem 1.5rem;
   }
 
   @media only screen and (max-width: 480px) {
@@ -45,6 +48,7 @@ import Container from "@components/Container.astro";
   @media only screen and (min-width: 481px) {
     .footer-main {
       justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
     }
   }
